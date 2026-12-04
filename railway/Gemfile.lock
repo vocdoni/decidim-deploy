@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/vocdoni/decidim-secure_elections.git
-  revision: cfb28ec220903da4f4d2cc87bac107f7fdc68442
+  revision: 2651826e191ff30f168d2c7c0d2b602bcf44d873
   branch: main
   specs:
     decidim-elections-vocdoni (0.1.0)
