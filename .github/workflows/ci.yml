@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
 
       - name: shellcheck
-        run: shellcheck ci/*.sh dev/decidim-dev-update dev/checks.sh railway/deploy-prod.sh
+        run: shellcheck ci/*.sh
 
       - name: pin-bump-check tests
         run: bash ci/pin-bump-check_test.sh

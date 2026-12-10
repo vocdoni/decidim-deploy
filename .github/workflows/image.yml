@@ -1,5 +1,4 @@
-# Builds the decidim.vocdoni.dev image from railway/ (see railway/README.md,
-# "Deploying").
+# Builds the decidim.vocdoni.dev image from the repository root.
 # main pushes publish ghcr.io/vocdoni/decidim-vocdoni:sha-<12> and :develop (the
 # tag decidim-dev follows); pull requests and workflow_dispatch with push=false
 # only build.
@@ -8,12 +7,22 @@ name: Image
 on:
   push:
     branches: [main]
+    # Everything is the app except these; patterns apply in order.
     paths:
-      - "railway/**"
+      - "**"
+      - "!ci/**"
+      - "!docs/**"
+      - "!README.md"
+      - "!.github/**"
       - ".github/workflows/image.yml"
   pull_request:
+    # Everything is the app except these; patterns apply in order.
     paths:
-      - "railway/**"
+      - "**"
+      - "!ci/**"
+      - "!docs/**"
+      - "!README.md"
+      - "!.github/**"
       - ".github/workflows/image.yml"
   # Merges made with GITHUB_TOKEN (pin bumps) do not fire `push`; the pin bump
   # workflow dispatches this one instead, with push=false on its PR branch.
@@ -60,12 +69,12 @@ jobs:
               push=true
             fi
           fi
-          rev() { awk -v r="  remote: https://github.com/vocdoni/$1.git" '$0 == r { f = 1 } f && $1 == "revision:" { print $2; exit }' railway/Gemfile.lock; }
+          rev() { awk -v r="  remote: https://github.com/vocdoni/$1.git" '$0 == r { f = 1 } f && $1 == "revision:" { print $2; exit }' Gemfile.lock; }
           gem_rev=$(rev decidim-secure_elections)
           decidim_rev=$(rev decidim)
           for v in "$gem_rev" "$decidim_rev"; do
             if ! [[ "$v" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error::cannot read the pinned revisions from railway/Gemfile.lock"
+              echo "::error::cannot read the pinned revisions from Gemfile.lock"
               exit 1
             fi
           done
@@ -99,8 +108,8 @@ jobs:
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: railway
-          file: railway/Dockerfile
+          context: .
+          file: Dockerfile
           platforms: linux/amd64
           push: ${{ steps.meta.outputs.push == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}

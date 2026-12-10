@@ -1,4 +1,5 @@
 .git
+.github
 .bundle
 .env*
 config/*.key
@@ -8,3 +9,6 @@ storage/*
 node_modules
 packages
 public/decidim-packs
+ci
+docs
+README.md

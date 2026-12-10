@@ -1,6 +1,7 @@
 # Production image for decidim.vocdoni.dev: Decidim from vocdoni/decidim plus
 # decidim-elections-vocdoni, both pinned by Gemfile.lock. The same image runs
-# the `web` (Puma) and `worker` (Sidekiq) services; see railway*.toml.
+# the `web` (Puma), `worker` (Sidekiq) and cron services; Railway sets their
+# start commands (vocdoni-infra railway/decidim-vocdoni).
 
 ARG RUBY_VERSION=3.4.7
 ARG NODE_VERSION=24.18.0
