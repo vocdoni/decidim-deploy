@@ -4,7 +4,7 @@ updates:
   # packages are file: links into the pinned checkout, so most of the tree moves
   # with the Decidim pin, not here.
   - package-ecosystem: "npm"
-    directory: "/railway"
+    directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 0

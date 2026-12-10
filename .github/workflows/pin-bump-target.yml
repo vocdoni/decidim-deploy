@@ -1,8 +1,8 @@
-# Moves one git pin in railway/Gemfile.lock to the head of its branch, called by
+# Moves one git pin in Gemfile.lock to the head of its branch, called by
 # pin-bump.yml for each target:
 # - gem: decidim-elections-vocdoni, vocdoni/decidim-secure_elections main;
 # - decidim: decidim + decidim-elections, vocdoni/decidim develop.
-# See railway/README.md, "Bumping Decidim or the module".
+# See README.md, "Pin bumps".
 #
 # Two jobs, so the pinned repositories never get write access here:
 # - `lock` runs `bundle lock`, which evaluates their gemspecs (their code), in
@@ -67,8 +67,8 @@ jobs:
             [[ "$v" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::ls-remote returned no commit"; exit 1; }
           done
           raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY"
-          curl -fsSL -o work/Gemfile "$raw/$main/railway/Gemfile"
-          curl -fsSL -o work/Gemfile.lock "$raw/$main/railway/Gemfile.lock"
+          curl -fsSL -o work/Gemfile "$raw/$main/Gemfile"
+          curl -fsSL -o work/Gemfile.lock "$raw/$main/Gemfile.lock"
           pinned=$(pinned_in work/Gemfile.lock)
           [[ "$pinned" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::cannot read the pinned revision"; exit 1; }
           echo "main $main pins $pinned; $REMOTE $BRANCH is $head"
@@ -77,7 +77,7 @@ jobs:
             changed=false
           else
             bot=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/heads/bot/$TARGET-bump" | cut -f1)
-            if [[ "$bot" =~ ^[0-9a-f]{40}$ ]] && curl -fsSL -o work/bot.lock "$raw/$bot/railway/Gemfile.lock" \
+            if [[ "$bot" =~ ^[0-9a-f]{40}$ ]] && curl -fsSL -o work/bot.lock "$raw/$bot/Gemfile.lock" \
               && [ "$(pinned_in work/bot.lock)" = "$head" ]; then
               echo "::notice::bot/$TARGET-bump already proposes $head"
               changed=false
@@ -157,7 +157,7 @@ jobs:
           esac
           head=$(git ls-remote "$remote" "refs/heads/$branch" | cut -f1)
           [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::ls-remote returned no commit"; exit 1; }
-          pinned=$(awk -v r="  remote: $remote" '$0 == r { f = 1 } f && $1 == "revision:" { print $2; exit }' railway/Gemfile.lock)
+          pinned=$(awk -v r="  remote: $remote" '$0 == r { f = 1 } f && $1 == "revision:" { print $2; exit }' Gemfile.lock)
           [[ "$pinned" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::cannot read the pinned revision"; exit 1; }
           src=$RUNNER_TEMP/src
           git init -q "$src"
@@ -168,7 +168,7 @@ jobs:
             # Every Decidim engine in the lock: its directory has the gem's name.
             engines=$(awk -v r="  remote: $remote" '
               /^GIT$/ { b = 0 } $0 == r { b = 1 } /^$/ { b = 0 }
-              b && /^    decidim-[a-z_]+ \(/ { print $1 }' railway/Gemfile.lock | sort -u)
+              b && /^    decidim-[a-z_]+ \(/ { print $1 }' Gemfile.lock | sort -u)
             [ -n "$engines" ] || { echo "::error::no Decidim engines in the lock"; exit 1; }
             paths=()
             while IFS= read -r e; do paths+=("$e/db/migrate/"); done <<<"$engines"
@@ -204,8 +204,8 @@ jobs:
           pkgs=()
           [ "$TARGET" = decidim ] && pkgs=("$RUNNER_TEMP/packages.txt")
           code=0
-          bash ci/pin-bump-check.sh railway/Gemfile.lock "$RUNNER_TEMP/artifact/Gemfile.lock" "$REMOTE" \
-            "$HEAD_SHA" railway/db/migrate "$RUNNER_TEMP/migrations.txt" "${pkgs[@]}" > "$RUNNER_TEMP/check.txt" || code=$?
+          bash ci/pin-bump-check.sh Gemfile.lock "$RUNNER_TEMP/artifact/Gemfile.lock" "$REMOTE" \
+            "$HEAD_SHA" db/migrate "$RUNNER_TEMP/migrations.txt" "${pkgs[@]}" > "$RUNNER_TEMP/check.txt" || code=$?
           cat "$RUNNER_TEMP/check.txt"
           case $code in
             0) echo "mechanical=true" >> "$GITHUB_OUTPUT" ;;
@@ -236,8 +236,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -B "$BOT"
-          cp "$RUNNER_TEMP/artifact/Gemfile.lock" railway/Gemfile.lock
-          git commit -q -m "chore: pin $WHAT to $SHORT" -- railway/Gemfile.lock
+          cp "$RUNNER_TEMP/artifact/Gemfile.lock" Gemfile.lock
+          git commit -q -m "chore: pin $WHAT to $SHORT" -- Gemfile.lock
           git push -q --force origin "$BOT"
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -278,7 +278,7 @@ jobs:
             echo
             sed 's/^/- /' "$RUNNER_TEMP/check.txt"
             echo
-            echo "Finish it by pushing to \`$BOT\` (see railway/README.md, \"Bumping Decidim or the module\")."
+            echo "Finish it by pushing to \`$BOT\` (see README.md, \"Finishing a needs-review bump\")."
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > "$RUNNER_TEMP/comment.md"
           gh pr edit "$PR" --add-label needs-review

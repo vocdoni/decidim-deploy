@@ -1,4 +1,4 @@
-# Keeps railway/Gemfile.lock on the heads of vocdoni/decidim-secure_elections
+# Keeps Gemfile.lock on the heads of vocdoni/decidim-secure_elections
 # main and vocdoni/decidim develop, one target after the other (they edit the
 # same lock). Dispatched by the pin watcher on z4 (vocdoni/vocdoni-infra
 # dev/decidim-dev) when either branch moves; also runs by hand from the Actions tab.
