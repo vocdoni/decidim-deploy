@@ -107,7 +107,7 @@ Actions and runs on decidim-dev first.
 | Step | What happens |
 | ------ | -------------- |
 | merge to `main` touching `railway/` | workflow `Image` (`.github/workflows/image.yml`) builds this directory's `Dockerfile` and pushes `sha-<12-char commit>` and `develop` (the tag decidim-dev follows) |
-| within ~2 minutes | decidim-dev (z4) runs the new `:develop` image if its checks pass (`dev/README.md`) |
+| within ~2 minutes | decidim-dev (z4) runs the new `:develop` image if its checks pass (`dev/decidim-dev` in vocdoni/vocdoni-infra) |
 | publish a release `prod-YYYY.MM.DD`, then run `railway/deploy-prod.sh prod-YYYY.MM.DD` | the five services point at that commit's image by digest; `web` deploys first (its pre-deploy `bin/release` runs `db:migrate`), then `worker`, then the crons, each waiting for `SUCCESS` |
 
 The image holds no secrets: assets are precompiled with `SECRET_KEY_BASE_DUMMY=1`
@@ -183,8 +183,9 @@ The credentials are kept outside the repository, in
 Both come from git and are pinned by branch in the `Gemfile`
 (`DECIDIM_REF`, `VOCDONI_REF`); `Gemfile.lock` holds the exact commits.
 
-The workflow `Pin bump` (`.github/workflows/pin-bump.yml`) runs every 15 minutes
-and by hand from the Actions tab. For the module (`vocdoni/decidim-secure_elections`
+The workflow `Pin bump` (`.github/workflows/pin-bump.yml`) is dispatched by
+the pin watcher on z4 (`dev/decidim-dev` in vocdoni/vocdoni-infra) when either
+branch moves, and runs by hand from the Actions tab. For the module (`vocdoni/decidim-secure_elections`
 `main`) and then for Decidim (`vocdoni/decidim` `develop`), when the branch head is
 not the pinned commit, it changes that `revision:` in `Gemfile.lock`, runs
 `bundle lock` and opens the PR `Pin <what> to <sha7>` from `bot/gem-bump` or

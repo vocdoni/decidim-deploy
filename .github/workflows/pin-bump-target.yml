@@ -212,15 +212,15 @@ jobs:
             1) echo "mechanical=false" >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::pin-bump-check.sh failed (exit $code)"; exit 1 ;;
           esac
-          # The branch moved after the lock job read it: the next scheduled run
-          # bumps to the new head.
+          # The branch moved after the lock job read it: the watcher's next
+          # dispatch bumps to the new head.
           if [ "$code" = 1 ] && ! grep -q "revision: $HEAD_SHA\$" "$RUNNER_TEMP/artifact/Gemfile.lock"; then
             echo "stale=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Stop on a stale lock
         if: steps.check.outputs.stale == 'true'
-        run: echo "::notice::nothing to merge from this run; the next scheduled run bumps to the new head"
+        run: echo "::notice::nothing to merge from this run; the watcher's next dispatch bumps to the new head"
 
       - name: Commit to the bot branch and open or update the PR
         if: steps.check.outputs.stale != 'true'

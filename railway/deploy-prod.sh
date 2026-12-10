@@ -9,7 +9,7 @@
 set -euo pipefail
 shopt -s inherit_errexit
 
-REPO=vocdoni/decidim-deploy
+REPO=vocdoni/decidim-vocdoni
 IMAGE=ghcr.io/vocdoni/decidim-vocdoni
 PROD_URL=https://decidim.vocdoni.dev
 # Same values as .github/workflows/release.yml. IDs, not secrets.
