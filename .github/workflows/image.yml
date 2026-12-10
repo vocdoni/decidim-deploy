@@ -7,19 +7,23 @@ name: Image
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "ci/**"
-      - "docs/**"
-      - "README.md"
-      - ".github/**"
-      - "!.github/workflows/image.yml"
+    # Everything is the app except these; patterns apply in order.
+    paths:
+      - "**"
+      - "!ci/**"
+      - "!docs/**"
+      - "!README.md"
+      - "!.github/**"
+      - ".github/workflows/image.yml"
   pull_request:
-    paths-ignore:
-      - "ci/**"
-      - "docs/**"
-      - "README.md"
-      - ".github/**"
-      - "!.github/workflows/image.yml"
+    # Everything is the app except these; patterns apply in order.
+    paths:
+      - "**"
+      - "!ci/**"
+      - "!docs/**"
+      - "!README.md"
+      - "!.github/**"
+      - ".github/workflows/image.yml"
   # Merges made with GITHUB_TOKEN (pin bumps) do not fire `push`; the pin bump
   # workflow dispatches this one instead, with push=false on its PR branch.
   workflow_dispatch:
