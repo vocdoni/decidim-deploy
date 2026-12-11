@@ -237,7 +237,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -B "$BOT"
           cp "$RUNNER_TEMP/artifact/Gemfile.lock" Gemfile.lock
-          git commit -q -m "chore: pin $WHAT to $SHORT" -- Gemfile.lock
+          # The new pin's engine migrations, copied as railties:install:migrations does (git data only).
+          bash ci/pinned-migrations.sh copy Gemfile.lock db/migrate > "$RUNNER_TEMP/copied.txt"
+          git add db/migrate
+          git commit -q -m "chore: pin $WHAT to $SHORT" -- Gemfile.lock db/migrate
           git push -q --force origin "$BOT"
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -254,6 +257,12 @@ jobs:
                 || echo "(history between the two revisions is not available)"; } | tr -d '`' | head -n 200
             echo '```'
             echo
+            if [ -s "$RUNNER_TEMP/copied.txt" ]; then
+              echo "Migrations copied into db/migrate (review them; they run on deploy):"
+              echo
+              sed 's/^/- /' "$RUNNER_TEMP/copied.txt"
+              echo
+            fi
             echo "Opened by the Pin bump workflow: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > "$body"
 

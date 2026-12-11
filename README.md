@@ -48,13 +48,15 @@ open with the label `needs-review` and a comment with the reason.
 
 ### Finishing a needs-review bump
 
-Finish it by pushing the missing pieces to the bot branch. Run on a build host with
-Ruby 3.4.7 and Node 24.18 (not on a laptop):
+The bot copies the new pin's engine migrations into `db/migrate` itself (`ci/pinned-migrations.sh`);
+CI fails on any PR whose pins bring a migration without its copy. Review the copies, then push
+whatever else is missing to the bot branch. Run on a build host with Ruby 3.4.7 and Node 24.18
+(not on a laptop):
 
 ```bash
 # 1. move the lock to the branch head (or edit DECIDIM_REF / VOCDONI_REF first)
 bundle lock --update decidim decidim-elections decidim-elections-vocdoni
-# 2. copy any new migrations from the engines
+# 2. copy any new migrations from the engines (if the bot did not)
 bin/rails decidim:choose_target_plugins railties:install:migrations
 bin/rails decidim_elections_vocdoni:install:migrations
 # 3. refresh the npm lockfile against the new Decidim packages
