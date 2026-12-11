@@ -14,7 +14,7 @@ usage() { echo "usage: $0 check|copy <Gemfile.lock> <db/migrate dir>" >&2; exit 
 [ $# -eq 3 ] || usage
 mode=$1 lock=$2 dir=$3
 case $mode in check | copy) ;; *) usage ;; esac
-[ -f "$lock" ] && [ -d "$dir" ] || usage
+if [ ! -f "$lock" ] || [ ! -d "$dir" ]; then usage; fi
 
 decidim_remote=https://github.com/vocdoni/decidim.git
 gem_remote=https://github.com/vocdoni/decidim-secure_elections.git
